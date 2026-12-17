@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pediatric lab reader</title>
+<meta name="claude:search" content="Pediatric lab reader: upload a screenshot or PDF of a child's lab report and get each result interpreted against the Harriet Lane Handbook range for that age and sex. Shows high and low results with range bars, likely causes, next steps, urgent values and patterns such as anemia type or anion gap. A lavender clinical tool, also called a lab interpreter or reference range checker.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><!--S-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="description" content="Reads a child's lab report, checks each result against the range for that age and sex, and gives an assessment.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#cfc2f0"><!--/S-->
+<!--C--><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap"><!--/C-->
+<style>
+<!--S-->@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(vendor/red-hat-text.woff2) format("woff2")}@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(vendor/red-hat-display.woff2) format("woff2")}<!--/S-->
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15111f);--ink:light-dark(#1d1530,#efeaf9);--soft:light-dark(#5b5270,#b3a9c9);--band:light-dark(#cfc2f0,#2d2348);--panel:light-dark(#fff,#1d172b);--line:light-dark(#ddd6ea,#3a3150);--tint:light-dark(#f4f0fc,#221b33);--hi:light-dark(#b8102c,#ff8d95);--lo:light-dark(#0a4fb0,#8dbcff);--mid:light-dark(#7a5200,#f0c25a);--act:light-dark(#3d2a78,#cfc2f0);--act-ink:light-dark(#fff,#1d1530);--hot:light-dark(#b8102c,#7d1022);--ok:light-dark(#b7a4ea,#5f4b98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}h2{font-size:clamp(23px,3.4vw,30px)}h3{font-size:19px}p{margin:0}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:max(16px,4vw)}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.btn{min-height:46px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--act);background:transparent;color:var(--ink);font-weight:600}.btn.main{background:var(--act);color:var(--act-ink)}.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:46px;width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);font-size:16px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}.soft{color:var(--soft)}small,.sm{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--band);padding-block:clamp(22px,4vw,44px)}.top h1{font-size:clamp(32px,6vw,50px)}.top .lede{margin-top:8px;max-width:60ch}
+.entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:22px}.card{background:var(--panel);border-radius:16px;padding:20px}.card h2{font-size:20px;margin-bottom:12px}
+#drop{border:2px dashed var(--act);border-radius:12px;padding:18px;display:grid;gap:12px}#drop.over{background:var(--tint)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fields label{display:grid;gap:4px;font-size:14px;font-weight:500}.wide{grid-column:1/-1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}.seg label{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:9px;font-size:16px}.seg label:has(:checked){border-color:var(--act);background:var(--tint);font-weight:600}.seg input,.ck input{width:20px;min-height:20px;height:20px;accent-color:var(--act);margin:0;flex:none}
+.ck{display:flex!important;grid-auto-flow:column;align-items:center;gap:9px!important;min-height:44px}
+#status{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--tint)}#status.bad{border:1.5px solid var(--hi)}
+@media(max-width:760px){.entry{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+</style>
+<header class="top"><div class="wrap">
+<h1>Pediatric lab reader</h1>
+<p class="lede">Upload a lab report. Each result is checked against the Harriet Lane Handbook range for the child’s age and sex, explained, and brought together in an assessment.</p>
+<div class="entry">
+<section class="card" aria-labelledby="h-rep"><h2 id="h-rep">The report</h2>
+<div id="drop"><p id="dropmsg">Drop a screenshot, photo or PDF here, or paste an image.</p>
+<div class="row"><button class="btn main" id="pick">Choose screenshot or PDF</button><input type="file" id="file" accept="image/*,application/pdf" multiple hidden></div>
+<div class="row"><button class="btn" id="pastebtn" aria-expanded="false" aria-controls="pastebox">Paste text</button><button class="btn" id="manual">Type results in</button></div></div>
+<div id="pastebox" hidden style="margin-top:12px"><label for="txt" class="sm">Paste the report text, one result per line</label><textarea id="txt" rows="6" placeholder="Hemoglobin 8.9 g/dL&#10;Sodium 138 mmol/L"></textarea><button class="btn main" id="readtxt" style="margin-top:8px">Read this text</button></div>
+<div id="status" role="status" hidden><span id="stmsg"></span> <button class="btn" id="stop" hidden style="min-height:40px;padding:4px 14px;margin-left:8px">Stop</button></div>
+<p class="sm soft" style="margin-top:12px"><!--C-->Claude reads the report through your account. This page does not save it. Crop out names and ID numbers first if you can.<!--/C--><!--S-->The report is read on this device. It is never uploaded or saved. Sharp, straight screenshots and PDFs read best.<!--/S--></p></section>
+<section class="card" aria-labelledby="h-kid"><h2 id="h-kid">The child</h2>
+<div class="fields">
+<label for="age">Age<input id="age" inputmode="decimal" autocomplete="off"></label>
+<label for="ageu">Age unit<select id="ageu"><option>days</option><option>weeks</option><option>months</option><option selected>years</option></select></label>
+<fieldset class="seg wide"><legend class="sm" style="font-weight:500;margin-bottom:4px">Sex</legend><label><input type="radio" name="sex" value="F" id="sexF">Girl</label><label><input type="radio" name="sex" value="M" id="sexM">Boy</label></fieldset>
+<label for="ht">Height in cm (optional, for eGFR)<input id="ht" inputmode="decimal" autocomplete="off"></label>
+<label class="ck" for="pre" style="align-self:end"><input type="checkbox" id="pre">Born preterm</label>
+</div><p class="sm soft" id="agenote" style="margin-top:10px"></p></section>
+</div></div></header>
+
+<style>
+main{padding-block:clamp(24px,4vw,44px)}.sechead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.vals{display:grid;gap:8px;margin-block:14px}.val{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) 46px;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px}.snip{grid-column:1/-1;max-width:100%;max-height:64px;object-fit:contain;object-position:left;border-radius:6px;border:1px solid var(--line);background:#fff}.val.weak{border-color:var(--mid);border-width:2px}.val .seen{grid-column:1/-1;font-size:14px;color:var(--soft)}.val .warn{grid-column:1/-1;font-size:14px;color:var(--mid);font-weight:500}.val .del{min-height:46px;border:1.5px solid var(--line);border-radius:9px;background:transparent;font-size:20px;line-height:1}
+@media(max-width:600px){.val{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 46px}.val .t{grid-column:1/-1}}
+</style>
+<main class="wrap">
+<section id="check" hidden aria-labelledby="h-check"><div class="sechead"><div><h2 id="h-check" tabindex="-1">Check these against the report</h2><p class="soft" id="checkmsg" style="margin-top:6px;max-width:65ch"></p></div></div>
+<div class="vals" id="vals"></div>
+<div class="row"><button class="btn main" id="go">Interpret results</button><button class="btn" id="add">Add a result</button><button class="btn" id="clear">Clear all</button></div></section>
+
+<style>
+h2:focus{outline:none}.ohead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:10px 32px;align-items:start;margin-bottom:22px}@media(max-width:760px){.ohead{grid-template-columns:minmax(0,1fr)}}#check{margin-bottom:30px}
+#ex{display:inline-block;background:var(--tint);border-radius:8px;padding:6px 12px;font-size:14px;margin-bottom:14px}
+.rack{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 10px;margin:0}.tube{flex:none;width:92px;border:0;background:transparent;padding:0;text-align:center;font-size:14px;line-height:1.25;display:grid;justify-items:center;gap:8px;align-content:start}
+.glass{width:34px;height:104px;position:relative;border:2px solid var(--soft);border-top:0;border-radius:3px 3px 17px 17px;margin-top:20px;overflow:visible;background:linear-gradient(90deg,transparent 18%,light-dark(#ffffffaa,#ffffff22) 24% 34%,transparent 40%) no-repeat,linear-gradient(var(--blood) 0 0) bottom/100% 66% no-repeat;background-clip:padding-box}.glass::before{content:"";position:absolute;left:-6px;right:-6px;top:-20px;height:26px;border-radius:5px 5px 3px 3px;background:linear-gradient(90deg,#0002,transparent 25%,#fff5 34% 42%,transparent 50%,#0003) var(--cap)}
+.tube b{font-size:15px}.tube .n{color:var(--hi);font-weight:600}
+.urgent{background:var(--hot);color:#fff;border-radius:16px;padding:18px 20px;margin:16px 0}.urgent ul{margin:8px 0 0;padding-left:20px}.urgent li{margin-block:4px}.urgent small{opacity:.9}
+.pats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin:14px 0 22px}.pat{background:var(--tint);border-radius:16px;padding:18px}.pat p{margin-top:7px}.pat h4{font-size:15px;margin:12px 0 2px}.pat h4+p{margin-top:0}.pat ul{margin:2px 0 0;padding-left:19px}.pat .src{font-size:13px;color:var(--soft);margin-top:12px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.chip{font-size:13px;font-weight:600;line-height:1.3;border-radius:6px;padding:3px 9px;background:var(--panel);border:1px solid var(--line)}.chip.now{background:var(--hot);border-color:var(--hot);color:#fff}.chip.today{background:light-dark(#ffe29a,#6b4b00);border-color:transparent}
+.lead{margin:12px 0 16px;max-width:70ch}.lead .say{font:600 clamp(19px,2.6vw,23px)/1.35 "Red Hat Display",system-ui,sans-serif;margin-bottom:8px}.more{margin:0 0 22px;max-width:75ch}.more p{margin-top:6px}.pats{align-items:start}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin:14px 0 34px;align-items:start}.r{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.r .hd{display:flex;justify-content:space-between;gap:12px;align-items:start}.big{font:700 30px/1.1 "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}.big span{font-size:16px;font-weight:600}.v{font-weight:600;white-space:nowrap}.H{color:var(--hi)}.L{color:var(--lo)}.B,.K{color:var(--mid)}
+.r h4{font-size:15px;margin:12px 0 0}.r .src{font-size:13px;color:var(--soft);margin-top:12px}.note{font-size:14px;margin-top:10px;padding:8px 12px;background:var(--tint);border-radius:9px}
+.bar{position:relative;height:40px;margin:12px 0 4px}.bar i{position:absolute;top:9px;height:12px;border-radius:6px}.bar .tr{left:0;right:0;background:light-dark(#ebe6f3,#352c4a)}.bar .okb{background:var(--ok)}.bar .dot{width:4px;height:26px;top:2px;border-radius:2px;background:var(--ink);margin-left:-2px;outline:2px solid var(--panel)}.bar em{position:absolute;top:29px;font:normal 13px/1 "Red Hat Text",sans-serif;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
+.norm{margin:8px 0 34px}.norm h3{margin:22px 0 4px;font-size:17px;display:flex;align-items:center;gap:9px}.norm h3::before{content:"";width:20px;height:13px;border-radius:3px;background:var(--cap)}.nr{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(74px,.5fr);gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line)}.nr b{font-variant-numeric:tabular-nums}.nr .full{grid-column:1/-1;font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600;min-height:30px}details li{margin-block:5px}
+</style>
+<section id="out" hidden aria-labelledby="h-out">
+<p id="ex" hidden>Example with made-up values. Your own report replaces it.</p>
+<div class="ohead"><div><h2 id="h-out" tabindex="-1"></h2><p class="soft" id="who" style="margin:6px 0 16px"></p><div class="row"><button class="btn" id="edit">Edit values</button><button class="btn" id="copya">Copy assessment</button><button class="btn" id="copy">Copy everything</button></div></div><div class="rack" id="rack"></div></div><div id="body"></div></section>
+
+<section><details><summary>Where the ranges and explanations come from</summary><ul>
+<li>Ranges: The Harriet Lane Handbook, 23rd edition, mainly Chapter 28 (pp. 735–745), with Chapter 10 (hormones), Chapter 14 (blood counts and clotting) and Chapter 15 (immunology). Each result shows its page.</li>
+<li>Explanations are short summaries of the handbook’s chapters on toxicology, hormones, fluids, gut and liver, blood, immunology and kidney, together with general pediatric practice. Anything marked “not from the handbook” is general practice only.</li>
+<li><!--C-->Claude only copies the values off the report.<!--/C--><!--S-->The text reader only copies the values off the report.<!--/S--> High, low and the assessment come from fixed rules, so the same values always give the same answer.</li>
+<li>Anemia is graded with the WHO 2024 hemoglobin cut-offs, and ketoacidosis with the BSPED and ISPAD bands. Severity words for sodium, potassium and platelets are general grading, not from the handbook.</li>
+<li>The assessment lists what the numbers fit, what else to consider and what is missing. It does not know the history or examination.</li></ul></details>
+<details><summary>Corrections made to the handbook’s tables</summary><ul>
+<li>Total T4 (p. 268): the printed values sit one line below their ages, and one limit reads 0.5. They are realigned, and 10.5 is used.</li>
+<li>Vitamin A (p. 742): mg/dL is printed, but the SI column only fits µg/dL.</li>
+<li>Urea nitrogen (p. 742): nmol/L is printed where the values are mmol/L.</li>
+<li>Blood counts (p. 406): counts are printed per mL where they are per µL.</li>
+<li>D-dimer (p. 393): no unit is printed. µg/mL is assumed.</li>
+<li>Hemoglobin, hematocrit, MCV and MCHC (p. 406): only an average and a lower limit are printed, so the upper limit is calculated.</li>
+<li>A table entry called “Porcelain” (p. 741) does not match any lab test and is left out.</li></ul></details>
+<!--S--><details id="ver"><summary>Version {{VERSION}} and updates</summary><p style="margin:6px 0">This page checks for a new version each time it opens and offers it when one is ready. Once opened it also works offline, and it can read pictures offline after the first picture you read online.</p><ul>{{CHANGES}}</ul><p class="row" style="margin-top:12px"><button class="btn" id="updnow">Check for updates</button><span id="updmsg" role="status"></span></p><p style="margin-top:10px">To get an email for each new version, open the <a id="watch" href="#" style="color:inherit">project on GitHub</a>, then choose Watch, Custom, Releases.</p></details><!--/S-->
+<p class="sm soft" style="padding:14px 0 10px;max-width:75ch">For health professionals and students, as a support to clinical judgment. A result outside a range is not a diagnosis, and a normal result does not rule out illness. Ranges vary by lab and method, so use the reporting lab’s own pediatric range where it gives one. Check every value against the original report.</p></section>
+</main>
+<!--S--><style>#upd{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9;max-width:640px;margin-inline:auto;background:var(--act);color:var(--act-ink);border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0005}#upd .btn{color:inherit;border-color:currentColor;min-height:44px;padding:6px 16px}#upd p+p{font-size:14px}#upd .row{margin-top:10px}</style><div id="upd" role="status" hidden><p id="updt" style="font-weight:600"></p><p id="updl"></p><div class="row"><button class="btn" id="updgo">Update now</button><button class="btn" id="updx">Close</button></div></div><!--/S-->
+<script>
+/*DATA*/
+/*INFO*/
+/*ENGINE*/
+/*APP*/
+</script></body></html>

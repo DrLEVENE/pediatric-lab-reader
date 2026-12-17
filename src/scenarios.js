@@ -1,0 +1,25 @@
+const fs=require('fs');const TESTS=JSON.parse(fs.readFileSync('tests.json'));
+const g=f=>fs.readFileSync(f,'utf8').replace(/^const /gm,'var ').replace(/^let /gm,'var ');
+eval(g('info.js')+g('engine.js')+g('assess.js')+`
+const Y=365.25;const go=(n,days,sex,rs,x={})=>{const ctx={days,sex,...x};const E=derive(rs.map(([id,v,u])=>({id,v:String(v),u:u||TESTS[id].u})),ctx).map(r=>evalRow(r,ctx)).filter(e=>!e.info);const P=patterns(E,ctx),A=assess(E,P,ctx);console.log('\\n### '+n+' ['+A.when+'] '+A.lead);for(const q of A.list)console.log(' -',q.when,'|',q.t,'|',q.grade?q.grade[0]:'','|',q.fit?'strong':'','| ev:',q.ev.join(', '),'| need:',q.need.join(', '),q.neg?'| neg: '+q.neg:'');if(A.rest.length)console.log('   rest:',A.rest.join(', '));if(A.calcs.length)console.log('   calc:',A.calcs.map(c=>c.t).join('; '))};
+go('IDA',1.5*Y,'F',[['hb',8.9],['hct',28],['mcv',62],['mchc',29],['plt',480],['fer',4],['fe',14],['tibc',470],['wbc',9.8],['np',35],['lp',55],['pb',5.2],['na',138],['cl',104],['hco3',21]]);
+go('DKA',10*Y,'M',[['glu',480],['na',130],['cl',95],['hco3',9],['k',5.2],['ph',7.12],['pco2',22],['uket','3+']]);
+go('CAH',10,'M',[['na',122],['k',7.1],['glu',48],['cl',92],['hco3',15]]);
+go('BA',40,'F',[['tbil',8],['dbil',5],['alt',120],['alp',700],['ggt',400]]);
+go('HUS',4*Y,'F',[['hb',6.8],['plt',45],['cr',2.1],['bun',70],['retic',9],['ldh',900],['k',6.1]],{ht:100});
+go('ALF',5*Y,'M',[['alt',900],['ast',850],['alp',300],['inr',2.2],['pt',24],['aptt',50]]);
+go('pyloric',45,'M',[['cl',80],['k',2.9],['hco3',34],['na',133]]);
+go('ITP',4*Y,'M',[['plt',12],['hb',12.5],['wbc',8]]);
+go('pancyt',6*Y,'F',[['hb',7.5],['plt',40],['wbc',2],['anc',.4],['mcv',84]]);
+go('normal',7*Y,'M',[['hb',13],['na',140],['k',4.2]]);
+go('UTI',60,'F',[['unit','positive'],['ule','3+'],['uwbc','40'],['wbc',18]]);
+go('nephrotic',4*Y,'M',[['alb',1.6],['upcr',8],['chol',420],['cr',.4],['ca',7.8],['na',131]]);
+go('rickets',1.2*Y,'M',[['ca',7.6],['phos',2.4],['alp',1400],['vitd',6]]);
+go('hemolysis',8*Y,'M',[['hb',7.2],['mcv',84],['retic',12],['tbil',4],['dbil',.3],['ldh',700],['plt',420],['wbc',16]]);
+go('crp',3*Y,'M',[['crp',88],['wbc',22],['anc',17],['hb',11.8]]);
+go('lone',9*Y,'F',[['igg',300],['ck',2000],['vite',3]]);
+go('neutropenia',2*Y,'M',[['wbc',5],['anc',.8],['hb',12],['plt',260]]);
+go('noMCV',3*Y,'M',[['hb',8]]);
+go('hypothy',12,'F',[['tsh',90],['ft4',.3]]);
+go('lipid',12*Y,'F',[['chol',240],['ldl',170],['tg',150],['hdl',36]]);
+`);
