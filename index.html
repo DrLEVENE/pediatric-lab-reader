@@ -624,7 +624,7 @@ const GROUPS=[['cbc','Blood count','#8e74cf','#a11228'],['chem','Chemistry','#db
 const G=Object.fromEntries(GROUPS.map(g=>[g[0],g]));
 const EX=[['hb','8.9','g/dL'],['hct','28','%'],['mcv','62','fL'],['mchc','29','g/dL'],['plt','480','×10⁹/L'],['wbc','9.8','×10⁹/L'],['np','35','%'],['lp','55','%'],['fer','4','ng/mL'],['fe','14','µg/dL'],['tibc','470','µg/dL'],['pb','5.2','µg/dL'],['na','138','mmol/L'],['k','4.2','mmol/L'],['cl','104','mmol/L'],['hco3','21','mmol/L'],['bun','11','mg/dL'],['cr','0.28','mg/dL']];
 let S={age:'18',ageU:'months',sex:'F',pre:false,ht:'',ageNote:'',ex:true,view:'out',msg:'',rows:EX.map(([id,v,u])=>({id,v,u,raw:'',rl:'',rh:''}))};
-const SITE={"version": "1.1.0", "changes": ["Adds an assessment: a problem list with severity, timing, other causes to consider, missing tests and a plan.", "Reads pictures and PDFs on your own device, so reports are never uploaded.", "Works offline and offers new versions when they are ready.", "Uses the ISPAD 2022 bicarbonate limit (under 18) for diabetic ketoacidosis."], "repo": "https://github.com/DrLEVENE"}; // set only in the GitHub version
+const SITE={"version": "1.1.0", "changes": ["Adds an assessment: a problem list with severity, timing, other causes to consider, missing tests and a plan.", "Reads pictures and PDFs on your own device, so reports are never uploaded.", "Works offline and offers new versions when they are ready.", "Uses the ISPAD 2022 bicarbonate limit (under 18) for diabetic ketoacidosis."], "repo": "https://github.com/DrLEVENE/pediatric-lab-reader"}; // set only in the GitHub version
 let ctl=null,sample=null,limits=null;
 const ready=(async()=>{try{sample=await window.claude?.use?.('sample')??null;limits=sample?await sample.limits().catch(()=>null):null}catch{sample=null}})();
 const ctx=()=>{const n=parseFloat(String(S.age).replace(',','.'));return{days:isFinite(n)&&n>=0?n*DAY[S.ageU]:null,sex:S.sex,pre:S.pre,ht:parseFloat(S.ht)||null}};
@@ -785,7 +785,7 @@ start(kept);const hot=window.claude?.hot;if(hot){try{hot.snapshot?.(()=>S);hot.r
 
 /* ---- updates (GitHub version) ---- */
 if(SITE){
- const host=location.hostname.split('.'),repo=host[1]==='github'?'https://github.com/'+host[0]+'/'+(location.pathname.split('/')[1]||''):SITE.repo;$('watch').href=repo;
+ $('watch').href=SITE.repo;
  if(location.search)history.replaceState(null,'',location.pathname+location.hash);
  const bar=$('upd');let next=null,later='';
  const tell=(t,list,btn)=>{$('updt').textContent=t;$('updl').textContent=list||'';$('updgo').hidden=!btn;bar.hidden=false};
